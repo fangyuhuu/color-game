@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;     
+      background-color: antiquewhite;
+    }
+
+    h1 {
+      color: #d46b42;
+    }
+
+    img {
+      width: 200px;
+      background-size: cover;
+    }
+
+    .home {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .button-home {
+      padding: 12px;
+
+      background-color: #989898;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0px 0px 0 3px rgb(187, 187, 187);
+
+      color: #FFFFFF;
+      font-size: 30px;
+      font-weight: bold;
+
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.9;
+        box-shadow: 0 0 5px 3px rgb(187, 187, 187);
+      }
+
+      &:focus {
+        transform: scale(0.85);
+        background-color: #7e7d7d;
+      }
+    }
+
+    .pause {
+      padding: 10px;
+
+      background-color: #989898;
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 0 0 2px rgb(187, 187, 187);
+
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: bold;
+
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.9;
+        box-shadow: 0 0 5px 3px rgb(187, 187, 187);
+      }
+
+      &:focus {
+        transform: scale(0.85);
+        background-color: #7e7d7d;
+      }
+    }
+
+
+    #game {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      background-color: #353535;
+      gap: 20px;
+    }
+
+    .demo {
+      font-size: 32px;
+      color: #FFFFFF;
+    }
+
+    #box-all {
+      width: 500px;
+      height: 500px;
+      background-color: #ddd;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      cursor: pointer;
+    }
+
+    /* 這一個一定會有變化 */
+    .box {
+      border: #ddd 5px solid;
+      /* 有變化 */
+      background: green;
+      /* 有變化 */
+      width: 50%;
+      /* 有變化 */
+      height: 50%;
+      border-radius: 10px;
+    }
+
+    /* 這一個一定會有變化 */
+    .answer {
+      /* 有變化 */
+      opacity: 0.7;
+    }
+
+    .hide {
+      display: none !important;
+    }
+  </style>
+  </head>
+
+  <body>
+    <section class="home">
+      <img id="" src="./img/popcat.jpg" alt="">
+      <h1>色變遊戲</h1>
+      <button type="button" class="start button-home">開始</button>
+      <button type="button" class="go button-home">繼續</button>
+    </section>
+    <section id="game">
+      <div class="demo"></div>
+      <div id="box-all">
+        <!-- <div class="box"></div>
+        <div class="box answer"></div>
+        <div class="box"></div>
+        <div class="box"></div> -->
+      </div>
+      <button type="button" class="pause">暫停</button>
+    </section>
+
+    <script>
+      // =====封面區=====
+      const home = document.querySelector('.home');
+      const game = document.querySelector('#game');
+      const start = document.querySelector('.start');
+      const demo = document.querySelector('.demo');
+      const go = document.querySelector('.go');
+      const pause = document.querySelector('.pause');
+
+      const maxPlayTime = 60;
+      let playTime = maxPlayTime;
+      let myInterval;
+
+      game.classList.add('hide')
+      go.classList.add('hide')
+
+      start.addEventListener('click', function () {
+        home.classList.add('hide')
+        game.classList.remove('hide')
+
+        playTime = maxPlayTime;
+        demo.textContent = playTime;
+        clearInterval(myInterval);
+        myInterval = setInterval(showTime, 1000);
+      })
+
+      pause.addEventListener('click', function () {
+        home.classList.remove('hide');
+        game.classList.add('hide');
+        go.classList.remove('hide');
+        start.classList.add('hide');
+        clearInterval(myInterval);
+      })
+
+      go.addEventListener('click', function () {
+        myInterval = setInterval(showTime, 1000);
+
+        home.classList.add('hide')
+        game.classList.remove('hide')
+      })
+
+      function showTime() {
+        playTime--;
+        demo.textContent = playTime;
+
+        if (playTime <= 0) {
+          clearInterval(myInterval);
+          alert('時間到');
+
+          //換到封面
+          home.classList.remove('hide');
+          game.classList.add('hide');
+          go.classList.add('hide');
+          start.classList.remove('hide');
+
+          playTime = maxPlayTime;
+          level = 2;
+          levelPlayCount = 0;
+          creatBoxes();
+        }
+      }
+      // =====遊戲區=====
+      // 1. 找出程式產生的小Box要放在哪裡
+      const boxAll = document.querySelector('#box-all');
+      let level = 2;
+      let score = 0;
+      //一關過關次數
+      let levelPlayCount = 0;
+
+      creatBoxes();
+
+      function creatBoxes() {
+        let content = '';
+        let size = 100 / level; //100%
+
+        let randomIndex = Math.floor(Math.random() * level * level)
+        for (let i = 0; i < level * level; i++) {
+          if (i == randomIndex) {
+            content += '<div class="box answer"></div>'
+          } else {
+            content += '<div class="box"></div>'
+          }
+
+        }
+        console.log(content);
+
+        boxAll.innerHTML = content;
+
+        //改變所有盒子的大小與顏色
+        const boxTotal = document.querySelectorAll('.box');
+        //事先先拿到這一關的顏色
+        const newColor = getColor();
+        boxTotal.forEach((box) => {
+          box.style.backgroundColor = newColor;
+          box.style.width = `${size}% `;
+          box.style.height = `${size}% `;
+        })
+
+        bindAnswerEvent();
+      }
+
+      function bindAnswerEvent() {
+        const answerBox = document.querySelector('.answer');
+        // 下一關增加難度 改變答案的opacity
+        const opacity = 0.7 + (level - 2) * 0.01;
+        answerBox.style.opacity = opacity;
+
+        answerBox.addEventListener('click', function () {
+          levelPlayCount++;
+
+          if (levelPlayCount >= level) {
+            // alert('答對了! 可以進入下一關')
+            level++
+            if (level > 6) {
+              alert('恭喜過關');
+              clearInterval(myInterval);
+              home.classList.remove('hide');
+              game.classList.add('hide');
+              start.classList.remove('hide');
+              go.classList.add('hide');
+            }
+            levelPlayCount = 0;
+          }
+          //重新產生下一關
+          creatBoxes();
+        })
+      }
+
+      function getColor() {
+        //產生0-255(包含)之間所有的整數 (會包括白色)
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        //樣板符號 ${}
+        const newColor = `rgb(${r}, ${g}, ${b})`;
+        return newColor;
+      }
+    </script>
+  </body>
+
+</html>
