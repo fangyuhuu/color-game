@@ -141,7 +141,7 @@
   <body>
     <section class="home">
       <img id="" src="./img/popcat.jpg" alt="">
-      <h1>色變遊戲</h1>
+      <h1>色辨遊戲</h1>
       <button type="button" class="start button-home">開始</button>
       <button type="button" class="go button-home">繼續</button>
     </section>
@@ -159,6 +159,9 @@
     <script>
       // =====封面區=====
       const home = document.querySelector('.home');
+      const homeImg = document.querySelector('#home-img');
+      const defaultImgSrc = './img/popcat.jpg';           // 原本的圖片
+      const pauseImgSrc = './img/popcat-open.jpg';
       const game = document.querySelector('#game');
       const start = document.querySelector('.start');
       const demo = document.querySelector('.demo');
@@ -175,6 +178,7 @@
       start.addEventListener('click', function () {
         home.classList.add('hide')
         game.classList.remove('hide')
+        homeImg.src = defaultImgSrc;
 
         playTime = maxPlayTime;
         demo.textContent = playTime;
@@ -188,6 +192,8 @@
         go.classList.remove('hide');
         start.classList.add('hide');
         clearInterval(myInterval);
+
+        homeImg.src = pauseImgSrc;
       })
 
       go.addEventListener('click', function () {
@@ -210,6 +216,7 @@
           game.classList.add('hide');
           go.classList.add('hide');
           start.classList.remove('hide');
+          homeImg.src = defaultImgSrc;
 
           playTime = maxPlayTime;
           level = 2;
