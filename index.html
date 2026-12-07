@@ -125,21 +125,15 @@
     }
   }
 
-  /* 這一個一定會有變化 */
   .box {
     border: #ddd 5px solid;
-    /* 有變化 */
     background: green;
-    /* 有變化 */
     width: 50%;
-    /* 有變化 */
     height: 50%;
     border-radius: 10px;
   }
 
-  /* 這一個一定會有變化 */
   .answer {
-    /* 有變化 */
     opacity: 0.7;
   }
 
@@ -171,7 +165,7 @@
     // =====封面區=====
     const home = document.querySelector('.home');
     const homeImg = document.querySelector('#home-img');
-    const defaultImgSrc = './img/popcat.jpg';           // 原本的圖片
+    const defaultImgSrc = './img/popcat.jpg';           
     const pauseImgSrc = './img/popcat-open.jpg';
     const game = document.querySelector('#game');
     const start = document.querySelector('.start');
@@ -187,12 +181,13 @@
     go.classList.add('hide')
 
     start.addEventListener('click', function () {
+      homeImg.src = defaultImgSrc;
       home.classList.add('hide')
       game.classList.remove('hide')
-      homeImg.src = defaultImgSrc;
 
       playTime = maxPlayTime;
       demo.textContent = playTime;
+      creatBoxes();
       clearInterval(myInterval);
       myInterval = setInterval(showTime, 1000);
     })
@@ -222,7 +217,6 @@
         clearInterval(myInterval);
         alert('時間到');
 
-        //換到封面
         home.classList.remove('hide');
         game.classList.add('hide');
         go.classList.add('hide');
@@ -236,11 +230,16 @@
       }
     }
     // =====遊戲區=====
-    // 1. 找出程式產生的小Box要放在哪裡
     const boxAll = document.querySelector('#box-all');
+    const levelRequiredCount = {
+      2: 2, 
+      3: 3, 
+      4: 4, 
+      5: 5, 
+      6: 6, 
+    };
     let level = 2;
     let score = 0;
-    //一關過關次數
     let levelPlayCount = 0;
 
     creatBoxes();
@@ -283,9 +282,12 @@
 
       answerBox.addEventListener('click', function () {
         levelPlayCount++;
+        console.log('level:', level, 'count:', levelPlayCount)
 
-        if (levelPlayCount >= level) {
+        if (levelPlayCount >= levelRequiredCount[level]) {
           level++
+          levelPlayCount = 0;
+
           if (level > 6) {
             alert('恭喜過關');
             clearInterval(myInterval);
@@ -294,20 +296,22 @@
             start.classList.remove('hide');
             go.classList.add('hide');
             homeImg.src = defaultImgSrc;
+
+            level = 2;
+            levelPlayCount = 0;
+            creatBoxes();
+            return;
           }
-          levelPlayCount = 0;
         }
-        //重新產生下一關
         creatBoxes();
       })
     }
 
     function getColor() {
-      //產生0-255(包含)之間所有的整數 (會包括白色)
       const r = Math.floor(Math.random() * 256);
       const g = Math.floor(Math.random() * 256);
       const b = Math.floor(Math.random() * 256);
-      //樣板符號 ${}
+    
       const newColor = `rgb(${r}, ${g}, ${b})`;
       return newColor;
     }
